@@ -24,8 +24,12 @@ from .const import (
     ATTR_GATEWAY_TIME_SOURCE,
     ATTR_GATEWAY_UPDATE_PROGRESS,
     ATTR_GOOGLE_HOME_PAIR_STATUS,
+    ATTR_GROUP_MEMBERS,
     ATTR_HOMEKIT_ID,
+    ATTR_HS_LINK,
+    ATTR_ID,
     ATTR_IDENTITY,
+    ATTR_NAME,
     ATTR_NTP,
     ATTR_OTA_TYPE,
     ATTR_OTA_UPDATE_STATE,
@@ -168,6 +172,39 @@ class Gateway:
         return Command(
             "get", [ROOT_GROUPS, str(group_id)], process_result=process_result
         )
+
+    @classmethod
+    def create_group(cls, name: str) -> Command[None]:
+        """Create an empty group.
+
+        The gateway ignores members in the request and does not return the
+        new group's id; list the groups to find it and add members with
+        add_group_member.
+        Returns a Command.
+        """
+        return Command(
+            "post",
+            [ROOT_GROUPS],
+            {ATTR_NAME: name, ATTR_GROUP_MEMBERS: {ATTR_HS_LINK: {ATTR_ID: []}}},
+        )
+
+    @classmethod
+    def delete_group(cls, group_id: int) -> Command[None]:
+        """Delete a group.
+
+        The gateway only deletes empty groups; remove the members first.
+        Returns a Command.
+        """
+        return Command("delete", [ROOT_GROUPS, str(group_id)])
+
+    @classmethod
+    def remove_device(cls, device_id: int) -> Command[None]:
+        """Remove (unpair) a device from the gateway.
+
+        The device has to be reset before it can be paired again.
+        Returns a Command.
+        """
+        return Command("delete", [ROOT_DEVICES, str(device_id)])
 
     @classmethod
     def add_group_member(cls, values: dict[str, Any]) -> Command[None]:

@@ -5,7 +5,16 @@ from datetime import datetime, timezone
 
 import pytest
 
-from pytradfri.const import ATTR_CLIENT_IDENTITY_PROPOSED, ATTR_PSK, ROOT_DEVICES
+from pytradfri.const import (
+    ATTR_CLIENT_IDENTITY_PROPOSED,
+    ATTR_GROUP_MEMBERS,
+    ATTR_HS_LINK,
+    ATTR_ID,
+    ATTR_NAME,
+    ATTR_PSK,
+    ROOT_DEVICES,
+    ROOT_GROUPS,
+)
 from pytradfri.gateway import Gateway, GatewayInfo
 
 GATEWAY_INFO = {
@@ -51,6 +60,36 @@ def test_get_device(gateway: Gateway) -> None:
 
     assert command.method == "get"
     assert command.path == [ROOT_DEVICES, "123"]
+
+
+def test_create_group(gateway: Gateway) -> None:
+    """Test create group."""
+    command = gateway.create_group("Hallway")
+
+    assert command.method == "post"
+    assert command.path == [ROOT_GROUPS]
+    assert command.data == {
+        ATTR_NAME: "Hallway",
+        ATTR_GROUP_MEMBERS: {ATTR_HS_LINK: {ATTR_ID: []}},
+    }
+
+
+def test_delete_group(gateway: Gateway) -> None:
+    """Test delete group."""
+    command = gateway.delete_group(131075)
+
+    assert command.method == "delete"
+    assert command.path == [ROOT_GROUPS, "131075"]
+    assert command.data is None
+
+
+def test_remove_device(gateway: Gateway) -> None:
+    """Test remove device."""
+    command = gateway.remove_device(65536)
+
+    assert command.method == "delete"
+    assert command.path == [ROOT_DEVICES, "65536"]
+    assert command.data is None
 
 
 def test_gateway_info() -> None:
