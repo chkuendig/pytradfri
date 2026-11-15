@@ -5,14 +5,15 @@ from collections.abc import Awaitable, Callable, Generator
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from aiocoap import Context
+from aiocoap import Context, Message
 from aiocoap.credentials import CredentialsMap
 from aiocoap.error import Error
+from aiocoap.numbers.codes import Code
 import pytest
 
-from pytradfri.api.aiocoap_api import APIFactory
+from pytradfri.api.aiocoap_api import APIFactory, _process_output
 from pytradfri.command import Command
-from pytradfri.error import ServerError
+from pytradfri.error import ClientError, ServerError
 
 
 class MockCode:
@@ -174,3 +175,24 @@ async def test_shutdown_after_reset_protocol_error(
 
     assert context.create_client_context.call_count == 2
     assert context.shutdown.call_count == 2
+
+
+@pytest.mark.parametrize(
+    ("code", "error"),
+    [
+        (Code.BAD_REQUEST, ClientError),
+        (Code.NOT_FOUND, ClientError),
+        (Code.INTERNAL_SERVER_ERROR, ServerError),
+    ],
+)
+def test_process_output_error_without_payload(
+    code: Code, error: type[Exception]
+) -> None:
+    """Test that an error response without payload raises."""
+    with pytest.raises(error):
+        _process_output(Message(code=code, payload=b""))
+
+
+def test_process_output_success_without_payload() -> None:
+    """Test that a successful response without payload returns None."""
+    assert _process_output(Message(code=Code.DELETED, payload=b"")) is None

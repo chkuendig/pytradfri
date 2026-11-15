@@ -331,9 +331,8 @@ def _process_output(
 
     _LOGGER.debug("Status: %s, Received: %s", res.code, output)
 
-    if not output:
-        return None
-
+    # Check the status before the payload: the gateway answers some errors
+    # (eg. 4.04 Not Found for a deleted resource) without a payload.
     # Codes are defined here:
     # https://github.com/chrysn/aiocoap/blob/7b7d43655454682cad6c53e156176d555f3b65a8
     # /aiocoap/numbers/codes.py
@@ -342,6 +341,9 @@ def _process_output(
             raise ClientError(f"Gateway payload: {output}. Error code: {res.code}.")
         if 160 <= res.code < 192:
             raise ServerError(f"Gateway payload: {output}. Error code: {res.code}.")
+
+    if not output:
+        return None
 
     if not parse_json:
         return output
