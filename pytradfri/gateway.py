@@ -12,6 +12,7 @@ from .const import (
     ATTR_ALEXA_PAIR_STATUS,
     ATTR_AUTH,
     ATTR_CERTIFICATE_PROV,
+    ATTR_COMMISSIONING_GROUP_ID,
     ATTR_COMMISSIONING_MODE,
     ATTR_CURRENT_TIME_ISO8601,
     ATTR_CURRENT_TIME_UNIX,
@@ -293,16 +294,30 @@ class Gateway:
         return Command("post", [ROOT_GATEWAY, ATTR_GATEWAY_REBOOT])
 
     @classmethod
-    def set_commissioning_timeout(cls, timeout: int) -> Command[None]:
+    def set_commissioning_timeout(
+        cls,
+        timeout: int,
+        *,
+        group_id: int | None = None,
+        group_name: str | None = None,
+    ) -> Command[None]:
         """Put the gateway in pairing state.
 
         The pairing state is when the gateway accepts pairings from
         switches, dimmers and motion sensors for up to timeout seconds.
+        A controller that joins is placed in the group group_id, or in a
+        new group named group_name, which the gateway creates; this is
+        how the IKEA app pairs a remote into a room.
         Returns a Command.
         """
-        return Command(
-            "put", [ROOT_GATEWAY, ATTR_GATEWAY_INFO], {ATTR_COMMISSIONING_MODE: timeout}
-        )
+        if group_id is not None and group_name is not None:
+            raise ValueError("Give either group_id or group_name, not both")
+        values: dict[str, int | str] = {ATTR_COMMISSIONING_MODE: timeout}
+        if group_id is not None:
+            values[ATTR_COMMISSIONING_GROUP_ID] = group_id
+        if group_name is not None:
+            values[ATTR_NAME] = group_name
+        return Command("put", [ROOT_GATEWAY, ATTR_GATEWAY_INFO], values)
 
     @classmethod
     def factory_reset(cls) -> Command[None]:
