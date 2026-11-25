@@ -307,3 +307,17 @@ DEVICE_WITHOUT_FIRMWARE_VERSION = {
     "5750": 0,
     "15009": [{"9003": 0}],
 }
+
+# Retrieved from Gateway running on 1.21.57: a third-party relay that the
+# gateway exposes as a light, with what it does when power comes back (5849).
+LIGHT_THIRD_PARTY_RELAY = {
+    "3": {"0": "HOBEIAN", "1": "ZG-305Z", "2": "", "3": "0122052017", "6": 1},
+    "3311": [{"5849": 3, "5850": 1, "9003": 0}],
+    "5750": 2,
+    "9001": "Tomato Light",
+    "9002": 1795620601,
+    "9003": 65567,
+    "9019": 1,
+    "9020": 1795620601,
+    "9054": 0,
+}

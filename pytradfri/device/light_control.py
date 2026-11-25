@@ -18,6 +18,7 @@ from ..const import (
     ATTR_LIGHT_CONTROL,
     ATTR_LIGHT_DIMMER,
     ATTR_LIGHT_MIREDS,
+    ATTR_STARTUP_ON_OFF,
     ATTR_TRANSITION_TIME,
     RANGE_BRIGHTNESS,
     RANGE_HUE,
@@ -25,6 +26,7 @@ from ..const import (
     RANGE_SATURATION,
     RANGE_X,
     RANGE_Y,
+    StartupOnOff,
 )
 from ..error import ColorError
 from .base_controller import BaseController
@@ -75,6 +77,14 @@ class LightControl(BaseController):
     def set_state(self, state: bool, *, index: int = 0) -> Command[None]:
         """Set state of a light."""
         return self.set_values({ATTR_DEVICE_STATE: int(state)}, index=index)
+
+    def set_startup_on_off(
+        self, startup_on_off: StartupOnOff, *, index: int = 0
+    ) -> Command[None]:
+        """Set what the light does when power comes back."""
+        return self.set_values(
+            {ATTR_STARTUP_ON_OFF: StartupOnOff(startup_on_off).value}, index=index
+        )
 
     def set_dimmer(
         self, dimmer: int, *, index: int = 0, transition_time: int | None = None

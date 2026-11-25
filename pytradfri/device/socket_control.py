@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 from ..command import Command
-from ..const import ATTR_DEVICE_STATE, ATTR_SWITCH_PLUG
+from ..const import (
+    ATTR_DEVICE_STATE,
+    ATTR_STARTUP_ON_OFF,
+    ATTR_SWITCH_PLUG,
+    StartupOnOff,
+)
 from .base_controller import BaseController
 from .socket import Socket, SocketResponse
 
@@ -26,6 +31,14 @@ class SocketControl(BaseController):
     def set_state(self, state: bool, *, index: int = 0) -> Command[None]:
         """Set state of a socket."""
         return self.set_values({ATTR_DEVICE_STATE: int(state)}, index=index)
+
+    def set_startup_on_off(
+        self, startup_on_off: StartupOnOff, *, index: int = 0
+    ) -> Command[None]:
+        """Set what the outlet does when power comes back."""
+        return self.set_values(
+            {ATTR_STARTUP_ON_OFF: StartupOnOff(startup_on_off).value}, index=index
+        )
 
     def set_values(self, values: dict[str, int], *, index: int = 0) -> Command[None]:
         """Set values on socket control.

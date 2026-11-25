@@ -1,5 +1,6 @@
 """Constants."""
 
+from enum import IntEnum
 from typing import Final
 
 ROOT_DEVICES: Final = "15001"
@@ -81,6 +82,7 @@ ATTR_GATEWAY_FACTORY_DEFAULTS_MIN_MAX_MSR: Final = "5605"
 ATTR_GOOGLE_HOME_PAIR_STATUS: Final = "9105"
 
 ATTR_DEVICE_STATE: Final = "5850"  # 0 / 1
+ATTR_STARTUP_ON_OFF: Final = "5849"  # see StartupOnOff
 ATTR_LIGHT_DIMMER: Final = "5851"  # Dimmer, not following spec: 0..255
 ATTR_LIGHT_COLOR_HEX: Final = "5706"  # string representing a value in hex
 ATTR_LIGHT_COLOR_X: Final = "5709"
@@ -174,3 +176,18 @@ ATTR_DEVICE_SERIAL: Final = "2"
 ATTR_DEVICE_FIRMWARE_VERSION: Final = "3"
 ATTR_DEVICE_POWER_SOURCE: Final = "6"
 ATTR_DEVICE_BATTERY: Final = "9"
+
+
+class StartupOnOff(IntEnum):
+    """What a light or outlet does when its power comes back.
+
+    The gateway writes this as the standard ZCL attribute StartUpOnOff
+    (0x4003) of the On/Off cluster. Values 0 (never reported) and 5 (not
+    understood by the gateway) can also be read back; they mean unknown.
+    Note that these values differ from the ZCL and the Tuya 0x8002 ones.
+    """
+
+    OFF = 1
+    ON = 2
+    TOGGLE = 3
+    PREVIOUS = 4

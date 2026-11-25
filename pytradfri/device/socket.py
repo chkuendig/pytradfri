@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from pydantic.v1 import Field
 
-from ..const import ATTR_DEVICE_STATE
+from ..const import ATTR_DEVICE_STATE, ATTR_STARTUP_ON_OFF, StartupOnOff
 from ..resource import BaseResponse
 
 if TYPE_CHECKING:
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 class SocketResponse(BaseResponse):
     """Represent API response for a blind."""
 
+    startup_on_off: int | None = Field(alias=ATTR_STARTUP_ON_OFF)
     state: int | None = Field(alias=ATTR_DEVICE_STATE)
 
 
@@ -35,6 +36,14 @@ class Socket:
             return None
 
         return self.raw.state == 1
+
+    @property
+    def startup_on_off(self) -> StartupOnOff | None:
+        """Return what the outlet does when power comes back, if known."""
+        try:
+            return StartupOnOff(self.raw.startup_on_off)
+        except ValueError:
+            return None
 
     @property
     def raw(self) -> SocketResponse:

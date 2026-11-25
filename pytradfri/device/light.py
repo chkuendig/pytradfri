@@ -16,11 +16,13 @@ from ..const import (
     ATTR_LIGHT_COLOR_Y,
     ATTR_LIGHT_DIMMER,
     ATTR_LIGHT_MIREDS,
+    ATTR_STARTUP_ON_OFF,
     SUPPORT_BRIGHTNESS,
     SUPPORT_COLOR_TEMP,
     SUPPORT_HEX_COLOR,
     SUPPORT_RGB_COLOR,
     SUPPORT_XY_COLOR,
+    StartupOnOff,
 )
 from ..resource import BaseResponse
 
@@ -39,6 +41,7 @@ class LightResponse(BaseResponse):
     color_hue: int | None = Field(alias=ATTR_LIGHT_COLOR_HUE)
     color_saturation: int | None = Field(alias=ATTR_LIGHT_COLOR_SATURATION)
     dimmer: int | None = Field(alias=ATTR_LIGHT_DIMMER)
+    startup_on_off: int | None = Field(alias=ATTR_STARTUP_ON_OFF)
     state: int | None = Field(alias=ATTR_DEVICE_STATE)
 
 
@@ -91,6 +94,14 @@ class Light:
             return None
 
         return self.raw.state == 1
+
+    @property
+    def startup_on_off(self) -> StartupOnOff | None:
+        """Return what the light does when power comes back, if known."""
+        try:
+            return StartupOnOff(self.raw.startup_on_off)
+        except ValueError:
+            return None
 
     @property
     def dimmer(self) -> int | None:

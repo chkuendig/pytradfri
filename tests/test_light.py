@@ -1,8 +1,11 @@
 """Test Light."""
 
+from copy import deepcopy
+
 import pytest
 
 from pytradfri import error
+from pytradfri.const import StartupOnOff
 from pytradfri.device import Device
 from pytradfri.device.light import Light
 from pytradfri.resource import TypeRaw
@@ -10,6 +13,7 @@ from pytradfri.resource import TypeRaw
 from .devices import (
     LIGHT_CWS,
     LIGHT_CWS_CUSTOM_COLOR,
+    LIGHT_THIRD_PARTY_RELAY,
     LIGHT_W,
     LIGHT_WS,
     LIGHT_WS_CUSTOM_COLOR,
@@ -136,3 +140,39 @@ def test_combine_command() -> None:
 
     with pytest.raises(TypeError):
         device.light_control.combine_commands([dimmer_cmd, combined_cmd])
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (1, StartupOnOff.OFF),
+        (2, StartupOnOff.ON),
+        (3, StartupOnOff.TOGGLE),
+        (4, StartupOnOff.PREVIOUS),
+        (0, None),  # never reported by the device
+        (5, None),  # reported, but not understood by the gateway
+    ],
+)
+def test_startup_on_off(value: int, expected: StartupOnOff | None) -> None:
+    """Test reading what a light does when power comes back."""
+    raw = deepcopy(LIGHT_THIRD_PARTY_RELAY)
+    raw["3311"][0]["5849"] = value
+    assert light(raw).startup_on_off is expected
+
+
+def test_startup_on_off_missing() -> None:
+    """Test a light whose resource has no startup value."""
+    assert light(LIGHT_W).startup_on_off is None
+    assert light(LIGHT_THIRD_PARTY_RELAY).startup_on_off is StartupOnOff.TOGGLE
+
+
+def test_set_startup_on_off() -> None:
+    """Test setting what a light does when power comes back."""
+    light_control = Device(LIGHT_THIRD_PARTY_RELAY).light_control
+    assert light_control is not None
+    cmd = light_control.set_startup_on_off(StartupOnOff.PREVIOUS)
+    assert cmd.method == "put"
+    assert cmd.path == ["15001", "65567"]
+    assert cmd.data == {"3311": [{"5849": 4}]}
+    with pytest.raises(ValueError):
+        light_control.set_startup_on_off(7)  # type: ignore[arg-type]
