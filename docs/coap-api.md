@@ -224,7 +224,7 @@ gateway: **press the pairing button 4× within 5 s, then press-and-hold ≥10 s*
 and watch for the gateway's link light to flash. A `1004` notification on
 `/15006` and a new `15001/<id>` signal the join.
 
-**Live-tested on fw 1.21.57 (E1743): `9061` alone is NOT enough.** With only
+**Live test on fw 1.21.57 (E1743): our `9061`-only attempt did not join.** With only
 `9061` open (confirmed counting down), holding the remote at the gateway
 produced no steady red and no new `15001` object. The remote then joined
 through the app's add-accessory flow. The APK shows that flow sends only the
